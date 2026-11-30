@@ -2,6 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import { addPassActivity } from '../logic/christmasPass';
 import { createNewGame, type GameState } from '../logic/gameState';
+import { CHRISTMAS_PASS_KEY } from '../assets/christmasPass';
 
 const harness = vi.hoisted(() => {
   class Node {
@@ -49,7 +50,7 @@ beforeEach(() => {
 const button = (name: string) => harness.buttons.find(node => node.name === name)!;
 function fixture() {
   const scene = { add: {
-    existing: vi.fn(), rectangle: () => new harness.Node(), image: () => new harness.Node(),
+    existing: vi.fn(), rectangle: () => new harness.Node(), image: vi.fn((..._args: unknown[]) => new harness.Node()),
     text: () => new harness.Node(), container: () => new harness.Node(),
   }, time: { addEvent: () => ({ remove: harness.removeTimer }) },
   input: { keyboard: { on: vi.fn(), off: vi.fn() } } };
@@ -57,6 +58,11 @@ function fixture() {
   const panel = new ChristmasPassPanel(scene as unknown as Phaser.Scene, close);
   return { panel, scene, close };
 }
+
+it('uses the full background explicitly when badge frames have replaced the texture default', () => {
+  const { scene } = fixture();
+  expect(scene.add.image).toHaveBeenCalledWith(0, 0, CHRISTMAS_PASS_KEY, '__BASE');
+});
 
 it('keeps premium and locked rewards disabled, with no claim or purchase action', () => {
   fixture();

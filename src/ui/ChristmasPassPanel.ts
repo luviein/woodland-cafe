@@ -50,7 +50,8 @@ export class ChristmasPassPanel extends Phaser.GameObjects.Container {
     scene.add.existing(this);
     this.setName('christmasPass');
     this.add(scene.add.rectangle(0, 0, BASE_WIDTH, BASE_HEIGHT, COLORS.overlay, 0.7).setOrigin(0).setInteractive());
-    this.place('board', 320, 180, scene.add.image(0, 0, CHRISTMAS_PASS_KEY).setDisplaySize(BASE_WIDTH, BASE_HEIGHT));
+    // Adding badge frames changes Phaser's default frame; explicitly select the complete PNG.
+    this.place('board', 320, 180, scene.add.image(0, 0, CHRISTMAS_PASS_KEY, '__BASE').setDisplaySize(BASE_WIDTH, BASE_HEIGHT));
     this.place('title', 330, 39, scene.add.text(0, 0, words.title, { ...TEXT.heading, fontSize: '23px' }).setOrigin(0.5));
     this.button('close', 612, 29, 24, 24, words.close, () => this.close(), COLORS.reset);
     this.place('levelPaper', 202, 93, scene.add.rectangle(0, 0, 44, 35, 0xffdc95).setStrokeStyle(2, COLORS.ink));
@@ -64,12 +65,13 @@ export class ChristmasPassPanel extends Phaser.GameObjects.Container {
     this.track = this.place('track', 0, 0, scene.add.container());
     this.text('freeLabel', 79, 164, words.free, 16, this.track);
     // This overlay greys the supplied premium artwork without altering the PNG.
-    this.place('premiumDim', 322, 263, scene.add.rectangle(0, 0, 565, 91, 0x777b80, 0.75), this.track);
+    this.place('premiumDim', 80, 263, scene.add.rectangle(0, 0, 76, 78, 0x777b80, 0.75), this.track);
     this.text('premiumLabel', 80, 260, words.premium, 12, this.track).setColor('#ffffff');
     this.place('tierRail', 368, 209, scene.add.rectangle(0, 0, 464, 7, 0x8b4e31).setStrokeStyle(1, COLORS.ink), this.track);
     this.tierFill = this.place('tierFill', 136, 207, scene.add.rectangle(0, 0, 0, 4, 0xffbd43).setOrigin(0), this.track);
     for (let index = 0; index < PAGE_SIZE; index++) {
       const x = 171 + index * 80;
+      this.place(`card.${index}.premiumDim`, x, 261, scene.add.rectangle(0, 0, 64, 60, 0x777b80, 0.75), this.track);
       const icon = this.place(`card.${index}.icon`, x, 144, addArt(scene, 0, 0, 'leaf'), this.track);
       const label = this.text(`card.${index}.label`, x, 160, '', 9, this.track);
       const quantity = this.place(`card.${index}.quantity`, x, 172, new LeafText(scene, 0, 0, '', { ...small, fontSize: '9px' }, 0.5, 0.5), this.track);
