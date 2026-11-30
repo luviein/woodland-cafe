@@ -444,7 +444,8 @@ page through ten tiers, with free rewards above the tier markers and premium
 below. Keep the original premium card artwork unobstructed, with one Premium /
 Coming soon label centred inside its banner. No grey overlays, per-card notices,
 purchase controls, payment, premium entitlement or premium reward grants.
-Use existing icons only. Never award decorative currencies shown in references.
+Use the approved supplied reward icons at native 24px size. Never award
+decorative currencies shown in references.
 
 The pass runs 1–31 December 2026 by local date. The existing dev season override
 allows preview and progress outside that window, clearly labelled Preview.

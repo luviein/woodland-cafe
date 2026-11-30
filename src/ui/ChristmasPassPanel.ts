@@ -1,23 +1,18 @@
 import Phaser from 'phaser';
-import { CHRISTMAS_PASS_KEY, CHRISTMAS_PASS_CARD_CENTRES } from '../assets/christmasPass';
-import type { ArtName } from '../art/spriteArt';
+import { CHRISTMAS_PASS_KEY, CHRISTMAS_PASS_CARD_CENTRES, christmasPassRewardKey } from '../assets/christmasPass';
 import { BASE_HEIGHT, BASE_WIDTH } from '../config/display';
-import { PASS_MAX_XP, PASS_REWARDS, PASS_XP_PER_TIER, type PassActivity, type PassReward } from '../data/christmasPass';
+import { PASS_MAX_XP, PASS_REWARDS, PASS_XP_PER_TIER, type PassActivity } from '../data/christmasPass';
 import words from '../data/texts/christmasPass.json';
 import { devSettings } from '../debug/devSettings';
 import { arrangeable, arrangeablePanel } from '../layout/arrangeable';
 import { layoutPoint } from '../layout/positions';
 import { christmasPassActive, christmasPassEnds, claimPassTier, passTierUnlocked } from '../logic/christmasPass';
 import { claimChristmasPass, committedPassXp, getGameState } from '../scenes/gameStore';
-import { addArt, artKey } from './art';
 import { Button } from './Button';
 import { LeafText } from './LeafText';
 import { COLORS, TEXT, css } from './theme';
 
 const PAGE_SIZE = 6;
-const ICONS: Record<PassReward['kind'], ArtName> = {
-  leaves: 'leaf', tickets: 'christmasTicket', seeds: 'seedPacketMushroom', christmasSeeds: 'seedPacketMushroomChristmas',
-};
 const small = { ...TEXT.body, fontSize: '10px' };
 type Placed = Phaser.GameObjects.Container | Phaser.GameObjects.Image | Phaser.GameObjects.Text | Phaser.GameObjects.Rectangle;
 
@@ -68,7 +63,7 @@ export class ChristmasPassPanel extends Phaser.GameObjects.Container {
     this.tierFill = this.place('tierFill', 136, 207, scene.add.rectangle(0, 0, 0, 4, 0xffbd43).setOrigin(0), this.track);
     for (let index = 0; index < PAGE_SIZE; index++) {
       const x = CHRISTMAS_PASS_CARD_CENTRES[index];
-      const icon = this.place(`card.${index}.icon`, x, 152, addArt(scene, 0, 0, 'leaf').setOrigin(0.5), this.track);
+      const icon = this.place(`card.${index}.icon`, x, 152, scene.add.image(0, 0, christmasPassRewardKey('leaves'), '__BASE').setOrigin(0.5), this.track);
       const quantity = this.place(`card.${index}.quantity`, x, 173, new LeafText(scene, 0, 0, '', { ...small, fontSize: '9px' }, 0.5, 0.5), this.track);
       const claim = this.button(`card.${index}.claim`, x, 185, 56, 12, '', () => this.claim(this.page * PAGE_SIZE + index + 1), COLORS.serve, this.track).setFontSize(9);
       const marker = this.place(`card.${index}.marker`, x, 209, scene.add.image(0, 0, CHRISTMAS_PASS_KEY, 'tierLocked').setDisplaySize(27, 26), this.track);
@@ -155,11 +150,8 @@ export class ChristmasPassPanel extends Phaser.GameObjects.Container {
       for (const object of [card.icon, card.quantity, card.claim, card.marker, card.tier]) object.setVisible(exists);
       card.claim.setEnabled(false);
       if (!reward) return;
-      card.icon.setTexture(artKey(ICONS[reward.kind]), 0);
-      const frame = card.icon.frame;
-      const fit = Math.min(36 / frame.width, 26 / frame.height);
-      // Keep small sprites on whole-pixel scales; larger packets fit the illustration area.
-      card.icon.setScale(fit >= 1 ? Math.floor(fit) : fit);
+      // Approved icons share a centred 24px canvas and render at native size.
+      card.icon.setTexture(christmasPassRewardKey(reward.kind), '__BASE').setScale(1);
       card.quantity.setText(reward.kind === 'leaves' ? `🍃 ${reward.amount}` : `x${reward.amount}`);
       const claimed = pass.claimed.includes(tier), unlocked = passTierUnlocked(pass, tier);
       const canClaim = tier * PASS_XP_PER_TIER <= committed && claimPassTier(state, tier) !== state;

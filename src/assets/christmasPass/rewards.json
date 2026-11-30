@@ -1,0 +1,11 @@
+{
+  "size": 24,
+  "inset": 1,
+  "source": "source/rewards.png",
+  "ranges": {
+    "leaves": { "x": 0, "width": 540 },
+    "tickets": { "x": 540, "width": 550 },
+    "seeds": { "x": 1090, "width": 510 },
+    "christmasSeeds": { "x": 1600, "width": 572 }
+  }
+}

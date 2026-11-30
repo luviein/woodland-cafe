@@ -9,7 +9,7 @@ import { createGardenPreviews } from './gardenPreview';
 import { createWaterfallPreview } from './waterfallPreview';
 import { createMapFlowerPreview } from './flowerPreview';
 import { createPrepLayerPreviews } from './prepLayerPreview';
-import { christmasPassBackground } from '../assets/christmasPass';
+import { christmasPassBackground, CHRISTMAS_PASS_REWARD_IMAGES } from '../assets/christmasPass';
 import { PREP_LAYER_IMAGES } from '../assets/prep';
 import { SEED_PANEL_ART } from '../art/sprites/seedPouchPanel';
 import { SEED_POUCH_ART } from '../art/sprites/seedPouch';
@@ -268,6 +268,13 @@ function build(): void {
   const passPreview = el('img', { src: christmasPassBackground, alt: 'Approved blank Christmas Pass background' });
   passPreview.style.width = '640px'; passPreview.style.maxWidth = '100%'; passPreview.style.imageRendering = 'pixelated';
   main.append(group('Christmas Pass approved background', 0, passPreview));
+  const passIcons = el('div', { className: 'cards' });
+  for (const [name, url] of Object.entries(CHRISTMAS_PASS_REWARD_IMAGES)) {
+    const icon = el('img', { src: url, alt: name });
+    icon.width = 96; icon.height = 96; icon.style.imageRendering = 'pixelated';
+    passIcons.append(el('article', { className: 'card' }, el('h3', {}, name), icon));
+  }
+  main.append(group('Christmas Pass approved reward icons', 0, passIcons));
   for (const [title] of GROUPS) {
     const names = ART_NAMES.filter((n) => groupOf(n) === title);
     const cards = el('div', { className: 'cards' });

@@ -8,5 +8,12 @@ the supplied gold/brown badges. The board explicitly selects `__BASE`, since
 adding a named frame changes Phaser's default from the full PNG to a badge.
 Premium cards retain their original artwork with one Coming soon caption on the
 row's banner, no grey overlays or purchase controls, and never grant rewards.
-Crop icons use the existing approved
-sprites. Inspect the full-resolution source in `/sprites.html`.
+Reward icons use the approved replacement sheet preserved as `source/rewards.png`.
+`rewards.json` records the four source ranges. Regenerate the 24x24 transparent
+PNGs with `powershell -NoProfile -File tools/build-pass-rewards.ps1`, optionally
+adding `-PreviewPath <path.png>` for an enlarged render. Extraction ignores nearly
+transparent padding when finding bounds, then uses nearest-neighbour sampling,
+without redrawing or recolouring. Each drawing fits a 22px area with centred
+transparent margins. The game renders at native 1x size with nearest filtering.
+Other game screens keep their existing currency and seed sprites. Inspect the
+full-resolution source and enlarged reward icons in `/sprites.html`.
