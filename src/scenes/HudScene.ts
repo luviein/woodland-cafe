@@ -5,8 +5,10 @@ import { addArt } from '../ui/art';
 import { Button } from '../ui/Button';
 import { NotesPanel } from '../ui/NotesPanel';
 import { InventoryPanel } from '../ui/InventoryPanel';
+import { ChristmasPassPanel } from '../ui/ChristmasPassPanel';
+import { christmasPassRewardKey } from '../assets/christmasPass';
 import inventoryWords from '../data/texts/inventory.json';
-import { inventoryButton as inventoryButtonAt, notesButton as notesButtonAt, speakerButton } from '../ui/hudLayout';
+import { christmasPassButton as christmasPassButtonAt, inventoryButton as inventoryButtonAt, notesButton as notesButtonAt, speakerButton } from '../ui/hudLayout';
 import { arrangeable } from '../layout/arrangeable';
 import { getGameState, watchGameState } from './gameStore';
 import { COLORS, TEXT } from '../ui/theme';
@@ -37,6 +39,10 @@ export class HudScene extends Phaser.Scene {
   private inventory: { panel: InventoryPanel; paused: string[] } | null = null;
   private inventoryButton!: Button;
   private closingInventory = false;
+  private christmasPass: { panel: ChristmasPassPanel; paused: string[] } | null = null;
+  private passButton!: Button;
+  private mapPassButton!: Button;
+  private closingPass = false;
 
   constructor() {
     super('HudScene');
@@ -61,9 +67,20 @@ export class HudScene extends Phaser.Scene {
     this.inventoryButton = new Button(this, inventoryAt.x, inventoryAt.y, inventoryAt.width, inventoryAt.height,
       '', COLORS.book, () => this.toggleInventory()).setIcon(addArt(this, 0, 0, 'gardenWorkTools', 2)).setVisible(false);
     this.inventoryButton.setName(inventoryWords.button);
+    const passButton = (onMap: boolean) => {
+      const point = christmasPassButtonAt(onMap);
+      const image = this.add.image(0, 0, christmasPassRewardKey('tickets'), '__BASE');
+      const button = new Button(this, point.x, point.y, point.size, point.size, '', COLORS.book,
+        () => this.toggleChristmasPass()).setIcon(image).setName('Christmas Pass').setVisible(false);
+      arrangeable(this, 'hud', onMap ? 'christmasPassMap' : 'christmasPass', point, button);
+      return button;
+    };
+    this.passButton = passButton(false);
+    this.mapPassButton = passButton(true);
     watchGameState(this, (state) => {
       notesButton.setVisible(state.tutorial === 'farewell' || state.tutorial === 'done');
       this.inventory?.panel.refresh(state);
+      this.christmasPass?.panel.refresh();
     });
     // Esc closes the notes (the game underneath is paused, so it won't hear it).
     const onKey = (event: KeyboardEvent) => {
@@ -97,7 +114,11 @@ export class HudScene extends Phaser.Scene {
     this.notesButton.setVisible(!illustratedMap && (tutorial === 'farewell' || tutorial === 'done'));
     const playing = this.scene.manager.getScenes(true).some(scene =>
       !['HudScene', 'BootScene', 'TitleScene'].includes(scene.scene.key));
-    this.inventoryButton.setVisible(!illustratedMap && playing && tutorial === 'done' && !this.notes && !this.inventory);
+    this.inventoryButton.setVisible(!illustratedMap && playing && tutorial === 'done' && !this.notes && !this.inventory && !this.christmasPass);
+    const anotherPass = this.scene.manager.getScenes(true).some(scene => scene !== this && !!scene.children.getByName('christmasPass'));
+    const showPass = playing && tutorial === 'done' && !this.notes && !this.inventory && !this.christmasPass && !anotherPass;
+    this.passButton.setVisible(showPass && !illustratedMap);
+    this.mapPassButton.setVisible(showPass && illustratedMap);
   }
 
   toggleSoundPanel(): void {
@@ -105,7 +126,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   toggleInventory(): void {
-    if (this.closingInventory || this.notes) return;
+    if (this.closingInventory || this.notes || this.christmasPass) return;
     if (this.inventory) {
       this.closingInventory = true;
       const inventory = this.inventory;
@@ -129,7 +150,7 @@ export class HudScene extends Phaser.Scene {
    * is paused (nothing moves, no patience runs out) and resumed on close.
    */
   toggleNotes(): void {
-    if (this.inventory) return;
+    if (this.inventory || this.christmasPass) return;
     if (this.notes) {
       this.notes.panel.destroy();
       for (const key of this.notes.paused) this.scene.resume(key);
@@ -143,6 +164,29 @@ export class HudScene extends Phaser.Scene {
       .map((s) => s.scene.key);
     for (const key of paused) this.scene.pause(key);
     this.notes = { panel: new NotesPanel(this, () => this.toggleNotes()), paused };
+  }
+
+  /** Pause only active scenes and defer close until the pointer/key event has finished. */
+  toggleChristmasPass(): void {
+    if (this.closingPass || this.inventory || this.notes) return;
+    if (this.christmasPass) {
+      this.closingPass = true;
+      const current = this.christmasPass;
+      this.time.delayedCall(0, () => {
+        current.panel.destroy();
+        for (const key of current.paused) if (this.scene.isPaused(key)) this.scene.resume(key);
+        this.christmasPass = null;
+        this.closingPass = false;
+      });
+      return;
+    }
+    const active = this.scene.manager.getScenes(true).filter(scene => scene !== this);
+    if (getGameState(this).tutorial !== 'done' || active.length === 0
+      || active.some(scene => ['TitleScene', 'BootScene'].includes(scene.scene.key) || scene.children.getByName('christmasPass'))) return;
+    this.panel.setVisible(false);
+    const paused = active.map(scene => scene.scene.key);
+    for (const key of paused) this.scene.pause(key);
+    this.christmasPass = { panel: new ChristmasPassPanel(this, () => this.toggleChristmasPass()), paused };
   }
 
   /** Mute button, then the slider track with its fill and knob, then "60%". */
