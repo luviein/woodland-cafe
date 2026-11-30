@@ -445,7 +445,7 @@ stays available for archived rewards, and pauses only currently active gameplay
 scenes while open. Closing resumes only those scenes. Do not stack it over notes,
 inventory or another pass panel; keep it hidden on the title screen.
 Display six columns at a time,
-page through ten tiers, with free rewards above the tier markers and premium
+page through twenty tiers, with free rewards above the tier markers and premium
 below. Keep the original premium card artwork unobstructed, with one Premium /
 Coming soon label centred inside its banner. No grey overlays, per-card notices,
 purchase controls, payment, premium entitlement or premium reward grants.
@@ -459,7 +459,9 @@ allows preview and progress outside that window, clearly labelled Preview.
 Earn 5 XP per successfully served animal (perfect/close), 10 XP per harvested
 bed (not per crop unit), and 20 XP per clean closing bonus. Missions explains
 these repeatable activities and shows their cumulative counts; no daily reset
-or separate mission claim is needed. Cap XP at 1000, unlocking tiers every 100.
+or separate mission claim is needed. Cap XP at 2000, unlocking tiers every 100.
+Preserve the XP and claims of older ten-tier saves; new activity earns further
+XP without retroactively crediting activity recorded beyond the old cap.
 Cafe XP is added once at summary, using today's successful serves and clean
 bonus, and follows cafe-day rollback until saved. Garden XP is saved atomically
 with a successful harvest. No retroactive credit for older progress or opening
@@ -467,13 +469,18 @@ the panel. Outside the season, stop XP but allow already-earned free claims.
 
 Free tiers 1–10 grant, respectively: 25 Leaves; 10 Christmas tickets; 3 ordinary
 mushroom seeds; 50 Leaves; 20 tickets; 3 Christmas mushroom seeds; 75 Leaves;
-30 tickets; 5 Christmas mushroom seeds; 50 tickets. Tier cards show Locked,
+30 tickets; 5 Christmas mushroom seeds; 50 tickets. Levels 11–20 repeat this
+ten-reward sequence. Tier cards show Locked,
 Claim or Claimed; Claim All grants every affordable-to-store unlocked reward
 once. Claims are atomic with their receipt, persist immediately against the
 pre-day checkpoint, and never commit unfinished cafe earnings or used stock.
 Retain pass XP, activity counts and claim receipts in old/new save handling;
 older saves start an empty pass without losing any other progress. Preserve
 earned rewards and receipts after the event; premium remains disabled.
+Draw tier markers as consistent pixel-stepped circles, with the rail behind
+them. Cover the illustrative background's example rail and badges with its
+own blank paper texture before drawing live progress. Show circles only for
+levels present on the current page, and stop the rail after its final level.
 
 ### 5.11 Wardrobe (in progress)
 
