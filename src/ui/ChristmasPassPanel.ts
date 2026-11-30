@@ -86,13 +86,13 @@ export class ChristmasPassPanel extends Phaser.GameObjects.Container {
       cleanDays: this.text('mission.cleanDays', 368, 255, '', 11, this.missions),
     };
     this.text('missionHelp', 368, 290, words.missionHelp, 8, this.missions);
-    this.missionButton = this.button('missions', 122, 326, 90, 24, words.missions, () => {
+    this.missionButton = this.button('missions', 122, 325, 70, 18, words.missions, () => {
       this.showingMissions = !this.showingMissions; this.refresh();
-    }, COLORS.book).setFontSize(12);
-    this.previousPage = this.button('previous', 238, 326, 24, 24, words.previous, () => this.turn(-1), COLORS.book);
-    this.pageText = this.text('page', 322, 326, '', 10);
-    this.nextPage = this.button('next', 405, 326, 24, 24, words.next, () => this.turn(1), COLORS.book);
-    this.claimAll = this.button('claimAll', 521, 326, 102, 24, words.claimAll, () => this.claim('all'), COLORS.serve).setFontSize(12);
+    }, COLORS.book).setFontSize(10);
+    this.previousPage = this.button('previous', 238, 325, 18, 18, words.previous, () => this.turn(-1), COLORS.book).setFontSize(12);
+    this.pageText = this.text('page', 322, 325, '', 10);
+    this.nextPage = this.button('next', 405, 325, 18, 18, words.next, () => this.turn(1), COLORS.book).setFontSize(12);
+    this.claimAll = this.button('claimAll', 521, 325, 78, 18, words.claimAll, () => this.claim('all'), COLORS.serve).setFontSize(10);
 
     const onKey = (event: KeyboardEvent) => {
       if (event.repeat) return;
