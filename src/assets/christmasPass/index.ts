@@ -3,9 +3,12 @@ import leaves from './rewards/leaves.png';
 import tickets from './rewards/tickets.png';
 import seeds from './rewards/seeds.png';
 import christmasSeeds from './rewards/christmasSeeds.png';
+import shortcut from './rewards/shortcut.png';
 import type { PassReward } from '../../data/christmasPass';
 export { background as christmasPassBackground };
 export const CHRISTMAS_PASS_KEY = 'christmasPass:background';
+export { shortcut as christmasPassShortcutImage };
+export const CHRISTMAS_PASS_SHORTCUT_KEY = 'christmasPass:shortcut';
 export const CHRISTMAS_PASS_REWARD_IMAGES = { leaves, tickets, seeds, christmasSeeds } satisfies Record<PassReward['kind'], string>;
 export const christmasPassRewardKey = (kind: PassReward['kind']): string => `christmasPass:reward:${kind}`;
 /** Card centres measured from the supplied board at the game's 640x360 display size. */

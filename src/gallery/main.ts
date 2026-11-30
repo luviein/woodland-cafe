@@ -9,7 +9,7 @@ import { createGardenPreviews } from './gardenPreview';
 import { createWaterfallPreview } from './waterfallPreview';
 import { createMapFlowerPreview } from './flowerPreview';
 import { createPrepLayerPreviews } from './prepLayerPreview';
-import { christmasPassBackground, CHRISTMAS_PASS_REWARD_IMAGES } from '../assets/christmasPass';
+import { christmasPassBackground, CHRISTMAS_PASS_REWARD_IMAGES, christmasPassShortcutImage } from '../assets/christmasPass';
 import { PREP_LAYER_IMAGES } from '../assets/prep';
 import { SEED_PANEL_ART } from '../art/sprites/seedPouchPanel';
 import { SEED_POUCH_ART } from '../art/sprites/seedPouch';
@@ -275,6 +275,9 @@ function build(): void {
     passIcons.append(el('article', { className: 'card' }, el('h3', {}, name), icon));
   }
   main.append(group('Christmas Pass approved reward icons', 0, passIcons));
+  const shortcutPreview = el('img', { src: christmasPassShortcutImage, alt: 'Approved bow-ticket HUD shortcut, native 16px' });
+  shortcutPreview.width = 96; shortcutPreview.height = 96; shortcutPreview.style.imageRendering = 'pixelated';
+  main.append(group('Christmas Pass 16px shortcut', 0, shortcutPreview));
   for (const [title] of GROUPS) {
     const names = ART_NAMES.filter((n) => groupOf(n) === title);
     const cards = el('div', { className: 'cards' });

@@ -1,8 +1,8 @@
-param([string]$PreviewPath = '')
+param([string]$PreviewPath = '', [string]$ConfigName = 'rewards.json')
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $assetRoot = Join-Path (Split-Path -Parent $PSScriptRoot) 'src/assets/christmasPass'
-$config = Get-Content -LiteralPath (Join-Path $assetRoot 'rewards.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$config = Get-Content -LiteralPath (Join-Path $assetRoot $ConfigName) -Raw -Encoding UTF8 | ConvertFrom-Json
 $source = [Drawing.Bitmap]::new((Join-Path $assetRoot $config.source))
 $icons = @()
 try {
@@ -32,7 +32,7 @@ try {
     }
     $icon.Save((Join-Path $assetRoot ('rewards/' + $entry.Name + '.png')),[Drawing.Imaging.ImageFormat]::Png)
     $icons += $icon
-    Write-Output "$($entry.Name): source $minX,$minY ${width}x$height; centred ${drawWidth}x$drawHeight inside 24x24."
+    Write-Output "$($entry.Name): source $minX,$minY ${width}x$height; centred ${drawWidth}x$drawHeight inside $($config.size)x$($config.size)."
   }
   if ($PreviewPath) {
     $preview = [Drawing.Bitmap]::new(816,224)

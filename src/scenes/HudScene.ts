@@ -6,7 +6,7 @@ import { Button } from '../ui/Button';
 import { NotesPanel } from '../ui/NotesPanel';
 import { InventoryPanel } from '../ui/InventoryPanel';
 import { ChristmasPassPanel } from '../ui/ChristmasPassPanel';
-import { christmasPassRewardKey } from '../assets/christmasPass';
+import { CHRISTMAS_PASS_SHORTCUT_KEY } from '../assets/christmasPass';
 import inventoryWords from '../data/texts/inventory.json';
 import { christmasPassButton as christmasPassButtonAt, inventoryButton as inventoryButtonAt, notesButton as notesButtonAt, speakerButton } from '../ui/hudLayout';
 import { arrangeable, sizeBox } from '../layout/arrangeable';
@@ -69,7 +69,7 @@ export class HudScene extends Phaser.Scene {
     this.inventoryButton.setName(inventoryWords.button);
     const passButton = (onMap: boolean) => {
       const point = christmasPassButtonAt(onMap);
-      const image = this.add.image(0, 0, christmasPassRewardKey('tickets'), '__BASE').setDisplaySize(16, 16);
+      const image = this.add.image(0, 0, CHRISTMAS_PASS_SHORTCUT_KEY, '__BASE').setScale(1);
       const button = new Button(this, point.x, point.y, point.size, point.size, '', COLORS.book,
         () => this.toggleChristmasPass()).setIcon(image).setBackgroundVisible(false).setName('Christmas Pass').setVisible(false);
       // Match the map's stepped corners and leave a clear inset around the ticket.

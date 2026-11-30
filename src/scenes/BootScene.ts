@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { CHRISTMAS_PASS_KEY, CHRISTMAS_PASS_FRAMES, CHRISTMAS_PASS_REWARD_IMAGES, christmasPassRewardKey, christmasPassBackground } from '../assets/christmasPass';
+import { CHRISTMAS_PASS_KEY, CHRISTMAS_PASS_FRAMES, CHRISTMAS_PASS_REWARD_IMAGES, CHRISTMAS_PASS_SHORTCUT_KEY, christmasPassShortcutImage, christmasPassRewardKey, christmasPassBackground } from '../assets/christmasPass';
 import type { PassReward } from '../data/christmasPass';
 import { JOURNAL_IMAGES, JOURNAL_IMAGE_FRAMES, journalImageKey, type JournalImageName } from '../assets/journal';
 import { DRAWN_ART } from '../art/drawnArt';
@@ -21,6 +21,7 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     this.load.image(CHRISTMAS_PASS_KEY, christmasPassBackground);
+    this.load.image(CHRISTMAS_PASS_SHORTCUT_KEY, christmasPassShortcutImage);
     for (const kind of Object.keys(CHRISTMAS_PASS_REWARD_IMAGES) as PassReward['kind'][]) {
       this.load.image(christmasPassRewardKey(kind), CHRISTMAS_PASS_REWARD_IMAGES[kind]);
     }
@@ -44,6 +45,7 @@ export class BootScene extends Phaser.Scene {
   create(): void {
     const passTexture = this.textures.get(CHRISTMAS_PASS_KEY);
     passTexture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    this.textures.get(CHRISTMAS_PASS_SHORTCUT_KEY).setFilter(Phaser.Textures.FilterMode.NEAREST);
     for (const kind of Object.keys(CHRISTMAS_PASS_REWARD_IMAGES) as PassReward['kind'][]) {
       this.textures.get(christmasPassRewardKey(kind)).setFilter(Phaser.Textures.FilterMode.NEAREST);
     }

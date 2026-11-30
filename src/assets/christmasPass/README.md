@@ -19,3 +19,10 @@ Leaves use the existing orange currency sprite at 2x, matching the wallet and
 quantity display; the supplied green leaf remains preserved in the source sheet.
 Other game screens keep their existing currency and seed sprites. Inspect the
 full-resolution source and enlarged reward icons in `/sprites.html`.
+
+The dedicated bow-ticket shortcut is extracted from the smaller left-hand icon
+in `source/shortcut.png` (the supplied enlarged sheet, preserved unchanged).
+`shortcut.json` records that range and its 16px output size. Regenerate with
+`powershell -NoProfile -File tools/build-pass-rewards.ps1 -ConfigName shortcut.json`.
+Its button supplies the padding; the icon renders at 1x with nearest filtering,
+without shrinking the separate reward-ticket texture at runtime.

@@ -1,0 +1,6 @@
+{
+  "size": 16,
+  "inset": 0,
+  "source": "source/shortcut.png",
+  "ranges": { "shortcut": { "x": 300, "width": 350 } }
+}
