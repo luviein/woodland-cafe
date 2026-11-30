@@ -439,7 +439,12 @@ The player can leave the counter **before taking an order** to clean messes; the
 
 Use the supplied blank snowy Christmas Pass background as an unchanged PNG,
 with dynamic text, progress, countdown, reward icons and controls over it.
-Open from Christmas stall > Christmas Pass. Display six columns at a time,
+Open from Christmas stall > Christmas Pass, or a ticket shortcut beside the
+inventory HUD button after the tutorial. The shortcut also appears on the map,
+stays available for archived rewards, and pauses only currently active gameplay
+scenes while open. Closing resumes only those scenes. Do not stack it over notes,
+inventory or another pass panel; keep it hidden on the title screen.
+Display six columns at a time,
 page through ten tiers, with free rewards above the tier markers and premium
 below. Keep the original premium card artwork unobstructed, with one Premium /
 Coming soon label centred inside its banner. No grey overlays, per-card notices,
