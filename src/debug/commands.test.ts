@@ -13,6 +13,18 @@ const setup = () => {
 };
 
 describe('runCommand', () => {
+  it('adds pass preview XP without paying rewards or accepting invalid amounts', () => {
+    let state = createNewGame();
+    const actions = noDevActions();
+    actions.game = { get: () => state, set: next => { state = next; } };
+    const commands = createDevCommands({ floorTimeScale: 1 }, [], actions);
+    expect(runCommand(commands, 'pass add 100')).toBe('Christmas Pass: 100 XP');
+    expect(state.christmasPass.claimed).toEqual([]);
+    expect(state.leaves).toBe(0);
+    expect(runCommand(commands, 'pass add 3')).toMatch(/multiple/);
+    expect(runCommand(commands, 'pass add 1001')).toMatch(/multiple/);
+    expect(state.christmasPass.xp).toBe(100);
+  });
   it('spawns a validated species through the active floor action', () => {
     const actions = noDevActions();
     const spawned: string[] = [];

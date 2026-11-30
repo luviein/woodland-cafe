@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { CHRISTMAS_PASS_KEY, CHRISTMAS_PASS_FRAMES, christmasPassBackground } from '../assets/christmasPass';
 import { JOURNAL_IMAGES, JOURNAL_IMAGE_FRAMES, journalImageKey, type JournalImageName } from '../assets/journal';
 import { DRAWN_ART } from '../art/drawnArt';
 import { spriteSize } from '../art/pixelSprite';
@@ -18,6 +19,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload(): void {
+    this.load.image(CHRISTMAS_PASS_KEY, christmasPassBackground);
     for (const name of Object.keys(JOURNAL_IMAGES) as JournalImageName[]) {
       this.load.image(journalImageKey(name), JOURNAL_IMAGES[name]);
     }
@@ -36,6 +38,11 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
+    const passTexture = this.textures.get(CHRISTMAS_PASS_KEY);
+    passTexture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    for (const [name, frame] of Object.entries(CHRISTMAS_PASS_FRAMES)) {
+      passTexture.add(name, 0, frame.x, frame.y, frame.width, frame.height);
+    }
     for (const name of Object.keys(JOURNAL_IMAGE_FRAMES) as JournalImageName[]) {
       const frame = JOURNAL_IMAGE_FRAMES[name]!;
       this.textures.get(journalImageKey(name)).add('ribbon', 0, frame.x, frame.y, frame.width, frame.height);

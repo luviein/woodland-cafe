@@ -9,6 +9,7 @@ import { createGardenPreviews } from './gardenPreview';
 import { createWaterfallPreview } from './waterfallPreview';
 import { createMapFlowerPreview } from './flowerPreview';
 import { createPrepLayerPreviews } from './prepLayerPreview';
+import { christmasPassBackground } from '../assets/christmasPass';
 import { PREP_LAYER_IMAGES } from '../assets/prep';
 import { SEED_PANEL_ART } from '../art/sprites/seedPouchPanel';
 import { SEED_POUCH_ART } from '../art/sprites/seedPouch';
@@ -264,6 +265,9 @@ function build(): void {
       el('p', {}, 'Approved PNG from src/assets/journal/; original preserved in source/.')));
   }
   main.append(group('Field Journal PNG assets', 0, journalCards));
+  const passPreview = el('img', { src: christmasPassBackground, alt: 'Approved blank Christmas Pass background' });
+  passPreview.style.width = '640px'; passPreview.style.maxWidth = '100%'; passPreview.style.imageRendering = 'pixelated';
+  main.append(group('Christmas Pass approved background', 0, passPreview));
   for (const [title] of GROUPS) {
     const names = ART_NAMES.filter((n) => groupOf(n) === title);
     const cards = el('div', { className: 'cards' });

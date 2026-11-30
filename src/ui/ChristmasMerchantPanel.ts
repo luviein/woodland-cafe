@@ -8,7 +8,7 @@ import { addArt } from './art';
 import { Button } from './Button';
 import { COLORS, TEXT } from './theme';
 
-export type MerchantChoice = 'buy' | 'sell' | 'goodbye';
+export type MerchantChoice = 'buy' | 'sell' | 'pass' | 'goodbye';
 
 /** A framed conversation with the existing deer, rather than a new character. */
 export class ChristmasMerchantPanel extends Phaser.GameObjects.Container {
@@ -41,8 +41,8 @@ export class ChristmasMerchantPanel extends Phaser.GameObjects.Container {
       chosen = true;
       choose(choice);
     };
-    (['buy', 'sell', 'goodbye'] as const).forEach((choice, i) => {
-      place(`choice.${choice}`, 254 + i * 126, 311, new Button(scene, 0, 0, 110, 26,
+    (['buy', 'sell', 'pass', 'goodbye'] as const).forEach((choice, i) => {
+      place(`choice.${choice}`, 240 + i * 98, 311, new Button(scene, 0, 0, 90, 26,
         words[choice], choice === 'goodbye' ? COLORS.reset : COLORS.serve, () => finish(choice)).setFontSize(13));
     });
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') finish('goodbye'); };

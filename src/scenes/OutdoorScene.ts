@@ -3,6 +3,7 @@ import { christmasCatalogueShop } from '../ui/christmasCatalogueShop';
 import { ChristmasMerchantPanel, type MerchantChoice } from '../ui/ChristmasMerchantPanel';
 import { attachPlayerWorldTitle } from '../ui/playerWorldTitle';
 import { ChristmasSellPanel } from '../ui/ChristmasSellPanel';
+import { ChristmasPassPanel } from '../ui/ChristmasPassPanel';
 import { addChristmasVendor } from '../ui/StallVendor';
 import Phaser from 'phaser';
 import { BASE_HEIGHT, BASE_WIDTH, GROUND_TILE, TILE_SIZE } from '../config/display';
@@ -108,7 +109,7 @@ export class OutdoorScene extends Phaser.Scene {
   private shops: ShopId[] = [];
   private walkingToShop: ShopId | null = null;
   /** The open stall: a shop list, or (the Christmas stall) a catalogue. */
-  private shop: { id: ShopId; panel: ShopPanel | CataloguePanel | SeedShopPanel | ChristmasMerchantPanel | ChristmasSellPanel } | null = null;
+  private shop: { id: ShopId; panel: ShopPanel | CataloguePanel | SeedShopPanel | ChristmasMerchantPanel | ChristmasSellPanel | ChristmasPassPanel } | null = null;
   private shopTransition = false;
   /** "Leaves today: 6/15", and the line shown once the day's leaves are gone. */
   private leafCount!: Phaser.GameObjects.Text;
@@ -189,6 +190,7 @@ export class OutdoorScene extends Phaser.Scene {
       if (panel instanceof ShopPanel) panel.setRows(this.shopRows(this.shop!.id));
       else if (panel instanceof SeedShopPanel) panel.refresh(state);
       else if (panel instanceof ChristmasSellPanel) panel.refresh(state);
+      else if (panel instanceof ChristmasPassPanel) panel.refresh();
       else if (panel instanceof CataloguePanel) panel.refresh();
     });
     const titleAt = hud('title', BASE_WIDTH / 2, 10);
@@ -406,7 +408,8 @@ export class OutdoorScene extends Phaser.Scene {
     const previous = this.shop.panel;
     // Keep the old overlay through pointer-up so the choice cannot hit the map.
     this.time.delayedCall(0, () => {
-      const panel = choice === 'buy' ? this.openCatalogue() : new ChristmasSellPanel(this, () => this.closeShop());
+      const panel = choice === 'buy' ? this.openCatalogue() : choice === 'pass'
+        ? new ChristmasPassPanel(this, () => this.closeShop()) : new ChristmasSellPanel(this, () => this.closeShop());
       this.shop = { id: 'christmas', panel: panel.setDepth(HUD_DEPTH + 1) };
       previous.destroy();
       this.shopTransition = false;
