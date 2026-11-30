@@ -29,6 +29,7 @@ import {
 } from '../logic/floor';
 import { clockText, createDay, doorsOpen, isDayOver, recordLastDeparture, stepDay, type DayState } from '../logic/day';
 import { settleCleanBonus } from '../logic/cleanBonus';
+import { addPassActivity } from '../logic/christmasPass';
 import { recordGaveUp, recordIngredients, recordOutOfStock, recordServe, recordWages } from '../logic/dayStats';
 import { payWages } from '../logic/employees';
 import { servePartyMeal } from '../logic/serveMeal';
@@ -497,7 +498,10 @@ export class FloorScene extends Phaser.Scene {
     this.destinationMarker.setVisible(false);
     const bonus = settleCleanBonus(getGameState(this), this.day, this.floor);
     this.day = bonus.day;
-    setGameState(this, bonus.game);
+    setGameState(this, addPassActivity(bonus.game, {
+      served: this.day.stats.served.perfect + this.day.stats.served.close,
+      cleanDays: this.day.stats.cleanBonusLeaves > 0 ? 1 : 0,
+    }, new Date(), !!devSettings.allSeasons));
     // Wages come out after all takings, including the clean closing reward.
     const wages = payWages(getGameState(this));
     setGameState(this, wages.state);

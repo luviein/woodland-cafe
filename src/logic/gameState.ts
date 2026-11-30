@@ -1,4 +1,5 @@
 import type { CropWeights, CropRecords } from './cropWeights';
+import { emptyChristmasPass, type ChristmasPass } from './christmasPass';
 import { emptyJournal, type JournalProgress } from './journal';
 import { emptyGarden, type Garden } from './garden';
 import { emptyMuseum, type Museum } from './museum';
@@ -42,6 +43,7 @@ export interface GameState {
   cropCollection: readonly CollectionId[];
   /** Christmas tickets carry over between events. */
   christmasTickets: number;
+  christmasPass: ChristmasPass;
   garden: Garden;
   room: readonly string[];
   roomFinishes: readonly string[];
@@ -81,6 +83,7 @@ export function createNewGame(): GameState {
     museum: emptyMuseum(),
     cropCollection: [],
     christmasTickets: 0,
+    christmasPass: emptyChristmasPass(),
     garden: emptyGarden(),
     room: [...CAFE_ROOM],
     roomFinishes: defaultFinishes(CAFE_ROOM),

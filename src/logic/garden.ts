@@ -1,4 +1,5 @@
 import { recordSpecialCrops } from './cropCollection';
+import { passActivityCheckpoint } from './christmasPass';
 import { addCropWeights, checkpointCropWeights, randomCropWeight } from './cropWeights';
 import { CROPS, CROP_IDS, GARDEN_PLOTS, SPECIAL_VARIANTS, CROP_CHANCES, type CropId, type SeedType, type CropVariant, type CropEvent } from '../data/crops';
 import { SHOPS } from '../data/shops';
@@ -113,6 +114,6 @@ export function tendCrop(state: GameState, index: number, now: number, roll = 1,
 export function gardenCheckpoint(checkpoint: GameState, before: GameState, after: GameState): GameState {
   const stock = { ...checkpoint.stock };
   for (const crop of CROP_IDS) stock[crop] += after.stock[crop] - before.stock[crop];
-  return { ...checkpoint, cropWeights: checkpointCropWeights(checkpoint, before, after), cropRecords: after.cropRecords, garden: after.garden, cropCollection: after.cropCollection, stock, leaves: checkpoint.leaves + after.leaves - before.leaves,
+  return { ...checkpoint, christmasPass: passActivityCheckpoint(checkpoint, before, after), cropWeights: checkpointCropWeights(checkpoint, before, after), cropRecords: after.cropRecords, garden: after.garden, cropCollection: after.cropCollection, stock, leaves: checkpoint.leaves + after.leaves - before.leaves,
     christmasTickets: checkpoint.christmasTickets + after.christmasTickets - before.christmasTickets };
 }

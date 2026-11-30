@@ -1,4 +1,5 @@
 import { validSavedPlayerName } from './playerName';
+import { validChristmasPass } from './christmasPass';
 import { validCropWeights, validCropWeight } from './cropWeights';
 import { validJournal, migrateJournal } from './journal';
 import { migrateGarden, validGarden } from './garden';
@@ -54,7 +55,8 @@ import { CLOTHING_IDS, CLOTHING_SLOTS } from '../data/clothing';
 // 21: permanent collection titles, wardrobe selection and retired antlers.
 // 22: saved local player name; unnamed older saves prompt once on Continue.
 // 23: first multi-dish help receipt in tipsSeen; older lists remain valid and see the guide once.
-export const SAVE_VERSION = 23;
+// 24: Christmas Pass 2026 XP, activity counts and free reward receipts.
+export const SAVE_VERSION = 24;
 
 /** What's written to the slot: the version, then the state as-is. */
 interface SaveFile {
@@ -125,6 +127,7 @@ function readState(raw: Record<string, unknown>, version: number): GameState {
     museum: { ...museum, cases: museum.cases.map(item => ({ ...item, exhibit: item.exhibit && collection.includes(item.exhibit) ? item.exhibit : null })) },
     cropCollection: collection,
     christmasTickets: field(raw, 'christmasTickets', fresh.christmasTickets, (v) => Number.isSafeInteger(v) && (v as number) >= 0),
+    christmasPass: field(raw, 'christmasPass', fresh.christmasPass, validChristmasPass),
     garden,
     room,
     roomFinishes: ownedFinishGrid(room, finishes, ownedFinishes),

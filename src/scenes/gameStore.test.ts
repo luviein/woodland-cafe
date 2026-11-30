@@ -1,4 +1,6 @@
 import { startNewGame } from './gameStore';
+import { claimChristmasPass, committedPassXp } from './gameStore';
+import { addPassActivity } from '../logic/christmasPass';
 import type Phaser from 'phaser';
 import { claimJournalMilestone, equipJournalTitle } from './gameStore';
 import { COLLECTION_IDS } from '../logic/cropCollection';
@@ -15,6 +17,39 @@ import { FINISH_IDS } from '../data/roomFinishProducts';
 import { memorySaveSlot } from '../storage/saveSlot';
 import { rememberTip } from './gameStore';
 import { beginCafeDay, continueGame, endCafeDay, getGameState, initGameState, setGameState, setGardenGameState, purchaseChristmasItem } from './gameStore';
+
+it('persists pass claims and harvest XP without committing cafe work or provisional XP', () => {
+  const values = new Map<string, unknown>();
+  const owner = { registry: { get: (key: string) => values.get(key), set: (key: string, value: unknown) => values.set(key, value) } } as unknown as Phaser.Game;
+  const slot = memorySaveSlot();
+  initGameState(owner, slot);
+  const date = new Date(2026, 11, 5);
+  const checkpoint = addPassActivity(createNewGame(), { served: 20 }, date);
+  continueGame(owner, checkpoint); beginCafeDay(owner);
+  const live = addPassActivity({ ...checkpoint, leaves: 200, stock: { ...checkpoint.stock, bread: 1 } }, { served: 20 }, date);
+  setGameState(owner, live);
+  expect(committedPassXp(owner)).toBe(100);
+  claimChristmasPass(owner, 'all');
+  let loaded = loadGame(slot.read()!);
+  expect(loaded.ok && loaded.state.leaves).toBe(25);
+  expect(loaded.ok && loaded.state.christmasTickets).toBe(0);
+  expect(loaded.ok && loaded.state.stock).toEqual(checkpoint.stock);
+  expect(loaded.ok && loaded.state.christmasPass.claimed).toEqual([1]);
+  expect(getGameState(owner).leaves).toBe(225);
+  expect(getGameState(owner).christmasPass.xp).toBe(200);
+  const receipt = slot.read(); claimChristmasPass(owner, 1);
+  expect(slot.read()).toBe(receipt);
+  const beforeHarvest = getGameState(owner);
+  setGardenGameState(owner, addPassActivity(beforeHarvest, { harvests: 1 }, date));
+  loaded = loadGame(slot.read()!);
+  expect(loaded.ok && loaded.state.christmasPass.xp).toBe(110);
+  expect(loaded.ok && loaded.state.christmasPass.claimed).toEqual([1]);
+  expect(loaded.ok && loaded.state.leaves).toBe(25);
+  expect(getGameState(owner).christmasPass.xp).toBe(210);
+  endCafeDay(owner);
+  loaded = loadGame(slot.read()!);
+  expect(loaded.ok && loaded.state.christmasPass.xp).toBe(210);
+});
 
 it('remembers multi-dish help across reload without committing unfinished cafe earnings or stock', () => {
   const values = new Map<string, unknown>();

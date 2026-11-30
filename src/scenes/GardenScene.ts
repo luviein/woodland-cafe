@@ -1,4 +1,5 @@
 import { spriteSize } from '../art/pixelSprite';
+import { addPassActivity } from '../logic/christmasPass';
 import { finishGardenWork, gardenStandPoint, gardenWorkProgress, startGardenWork, stepGardenWork, HARVEST_DISPLAY_SECONDS, stepHarvestDisplay, type HarvestDisplay, type GardenWork } from '../logic/gardenWork';
 import { GardenWorkEffect } from '../ui/GardenWorkEffect';
 import { setFacing } from '../ui/sprites';
@@ -174,7 +175,8 @@ export class GardenScene extends Phaser.Scene {
       const state = getGameState(this), roll = Math.random();
       const next = finishGardenWork(state, work, Date.now(), activeCropEvent(new Date(), !!devSettings.allSeasons), roll, Math.random);
       if (next === state) { this.hint.setText('That bed changed. Choose it again.'); return; }
-      setGardenGameState(this, next);
+      setGardenGameState(this, work.action === 'harvest'
+        ? addPassActivity(next, { harvests: 1 }, new Date(), !!devSettings.allSeasons) : next);
       if (work.action === 'harvest') {
         this.harvestDisplay = { crop: work.crop, variant: work.variant, secondsLeft: HARVEST_DISPLAY_SECONDS };
         this.showHarvestDisplay();

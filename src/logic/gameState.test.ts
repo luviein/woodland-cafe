@@ -19,6 +19,7 @@ describe('createNewGame', () => {
       museum: emptyMuseum(),
       cropCollection: [],
       christmasTickets: 0,
+      christmasPass: { season: 'christmas2026', xp: 0, activities: { served: 0, harvests: 0, cleanDays: 0 }, claimed: [] },
       garden: emptyGarden(),
       room: [...CAFE_ROOM],
       roomFinishes: defaultFinishes(CAFE_ROOM),

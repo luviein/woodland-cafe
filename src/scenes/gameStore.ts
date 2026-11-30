@@ -1,4 +1,6 @@
 import { normalisePlayerName } from '../logic/playerName';
+import { claimPassTier } from '../logic/christmasPass';
+import { PASS_REWARDS } from '../data/christmasPass';
 import { gardenCheckpoint } from '../logic/garden';
 import { claimMilestone, equipPlayerTitle, journalCheckpoint, type MilestoneId, type PlayerTitle } from '../logic/journal';
 import { recordPlayerTitles } from '../logic/playerTitles';
@@ -118,6 +120,31 @@ export function tutorialEvent(owner: HasRegistry, event: TutorialEvent): Tutoria
 
 export function getGameState(owner: HasRegistry): GameState {
   return owner.registry.get(KEY) as GameState;
+}
+
+/** Only committed XP can fund a claim; rewards never commit the current cafe day. */
+export function claimChristmasPass(owner: HasRegistry, tier: number | 'all'): void {
+  const before = getGameState(owner), inDay = !!owner.registry.get(DAY_KEY);
+  let live = before;
+  let checkpoint: GameState = inDay ? owner.registry.get(CHECKPOINT_KEY) ?? before : before;
+  const tiers = tier === 'all' ? PASS_REWARDS.map((_, i) => i + 1) : [tier];
+  for (const id of tiers) {
+    const next = claimPassTier(live, id), saved = claimPassTier(checkpoint, id);
+    if (next === live || saved === checkpoint) continue;
+    live = next; checkpoint = saved;
+  }
+  if (live === before) return;
+  if (!inDay) { setGameState(owner, live); return; }
+  slot.write(saveGame(checkpoint));
+  owner.registry.set(CHECKPOINT_KEY, checkpoint);
+  owner.registry.set(KEY, live);
+}
+
+export function committedPassXp(owner: HasRegistry): number {
+  const live = getGameState(owner);
+  return owner.registry.get(DAY_KEY)
+    ? Math.min(live.christmasPass.xp, (owner.registry.get(CHECKPOINT_KEY) as GameState | undefined)?.christmasPass.xp ?? 0)
+    : live.christmasPass.xp;
 }
 
 /** Help receipts persist immediately, while unfinished cafe transactions still roll back. */
