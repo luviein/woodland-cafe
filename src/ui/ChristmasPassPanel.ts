@@ -41,7 +41,6 @@ export class ChristmasPassPanel extends Phaser.GameObjects.Container {
   private readonly cards: {
     icon: Phaser.GameObjects.Image; label: Phaser.GameObjects.Text; quantity: LeafText;
     claim: Button; marker: Phaser.GameObjects.Image; tier: Phaser.GameObjects.Text;
-    premium: Phaser.GameObjects.Text;
   }[] = [];
   private readonly timer: Phaser.Time.TimerEvent;
 
@@ -54,32 +53,28 @@ export class ChristmasPassPanel extends Phaser.GameObjects.Container {
     this.place('board', 320, 180, scene.add.image(0, 0, CHRISTMAS_PASS_KEY, '__BASE').setDisplaySize(BASE_WIDTH, BASE_HEIGHT));
     this.place('title', 330, 39, scene.add.text(0, 0, words.title, { ...TEXT.heading, fontSize: '23px' }).setOrigin(0.5));
     this.button('close', 612, 29, 24, 24, words.close, () => this.close(), COLORS.reset);
-    this.place('levelPaper', 202, 93, scene.add.rectangle(0, 0, 44, 35, 0xffdc95).setStrokeStyle(2, COLORS.ink));
-    this.level = this.text('level', 202, 93, '', 12);
+    this.place('levelPaper', 202, 93, scene.add.rectangle(0, 0, 42, 20, 0xffdc95).setStrokeStyle(2, COLORS.ink));
+    this.level = this.text('level', 202, 93, '', 10);
     this.place('xpTrack', 335, 93, scene.add.rectangle(0, 0, 205, 20, 0x663c32).setStrokeStyle(2, 0xe9af6f));
     this.xpFill = this.place('xpFill', 234, 85, scene.add.rectangle(0, 0, 0, 16, 0xffc54b).setOrigin(0));
     this.xp = this.text('xp', 335, 93, '', 11).setColor(css(COLORS.paper)).setStroke(css(COLORS.ink), 2);
     this.countdown = this.text('countdown', 526, 65, '', 10).setColor(css(COLORS.paper));
-    this.button('premiumPurchase', 526, 94, 151, 25, words.purchase, () => {}, COLORS.disabled).setFontSize(10).setEnabled(false);
 
     this.track = this.place('track', 0, 0, scene.add.container());
     this.text('freeLabel', 79, 164, words.free, 16, this.track);
-    // This overlay greys the supplied premium artwork without altering the PNG.
-    this.place('premiumDim', 80, 263, scene.add.rectangle(0, 0, 76, 78, 0x777b80, 0.75), this.track);
-    this.text('premiumLabel', 80, 260, words.premium, 12, this.track).setColor('#ffffff');
+    // The supplied premium cards stay untouched; one caption explains their unavailable state.
+    this.text('premiumLabel', 81, 260, words.premium, 10, this.track).setColor('#ffffff');
     this.place('tierRail', 368, 209, scene.add.rectangle(0, 0, 464, 7, 0x8b4e31).setStrokeStyle(1, COLORS.ink), this.track);
     this.tierFill = this.place('tierFill', 136, 207, scene.add.rectangle(0, 0, 0, 4, 0xffbd43).setOrigin(0), this.track);
     for (let index = 0; index < PAGE_SIZE; index++) {
       const x = 171 + index * 80;
-      this.place(`card.${index}.premiumDim`, x, 261, scene.add.rectangle(0, 0, 64, 60, 0x777b80, 0.75), this.track);
       const icon = this.place(`card.${index}.icon`, x, 144, addArt(scene, 0, 0, 'leaf'), this.track);
       const label = this.text(`card.${index}.label`, x, 160, '', 9, this.track);
       const quantity = this.place(`card.${index}.quantity`, x, 172, new LeafText(scene, 0, 0, '', { ...small, fontSize: '9px' }, 0.5, 0.5), this.track);
       const claim = this.button(`card.${index}.claim`, x, 186, 56, 12, '', () => this.claim(this.page * PAGE_SIZE + index + 1), COLORS.serve, this.track).setFontSize(9);
       const marker = this.place(`card.${index}.marker`, x, 209, scene.add.image(0, 0, CHRISTMAS_PASS_KEY, 'tierLocked').setDisplaySize(27, 26), this.track);
       const tier = this.text(`card.${index}.tier`, x, 209, '', 13, this.track);
-      const premium = this.text(`card.${index}.premium`, x, 263, words.unknown, 10, this.track).setColor('#ffffff');
-      this.cards.push({ icon, label, quantity, claim, marker, tier, premium });
+      this.cards.push({ icon, label, quantity, claim, marker, tier });
     }
 
     this.missions = this.place('missionsPanel', 0, 0, scene.add.container()).setVisible(false);
@@ -158,7 +153,7 @@ export class ChristmasPassPanel extends Phaser.GameObjects.Container {
     for (const key of ['served', 'harvests', 'cleanDays'] as const) this.missionCounts[key].setText(words[key].replace('{count}', String(pass.activities[key])));
     this.cards.forEach((card, index) => {
       const tier = this.page * PAGE_SIZE + index + 1, reward = PASS_REWARDS[tier - 1], exists = !!reward;
-      for (const object of [card.icon, card.label, card.quantity, card.claim, card.marker, card.tier, card.premium]) object.setVisible(exists);
+      for (const object of [card.icon, card.label, card.quantity, card.claim, card.marker, card.tier]) object.setVisible(exists);
       card.claim.setEnabled(false);
       if (!reward) return;
       card.icon.setTexture(artKey(ICONS[reward.kind]), 0);

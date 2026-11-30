@@ -64,11 +64,11 @@ it('uses the full background explicitly when badge frames have replaced the text
   expect(scene.add.image).toHaveBeenCalledWith(0, 0, CHRISTMAS_PASS_KEY, '__BASE');
 });
 
-it('keeps premium and locked rewards disabled, with no claim or purchase action', () => {
+it('offers no premium actions and keeps locked free rewards disabled', () => {
   fixture();
-  expect(button('premiumPurchase').enabled).toBe(false);
+  expect(harness.buttons.some(node => node.name.toLowerCase().includes('premium'))).toBe(false);
   expect(button('card.0.claim').text).toBe('Locked');
-  button('premiumPurchase').press(); button('card.0.claim').press(); button('claimAll').press();
+  button('card.0.claim').press(); button('claimAll').press();
   expect(harness.claim).not.toHaveBeenCalled();
 });
 

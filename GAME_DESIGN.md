@@ -441,8 +441,9 @@ Use the supplied blank snowy Christmas Pass background as an unchanged PNG,
 with dynamic text, progress, countdown, reward icons and controls over it.
 Open from Christmas stall > Christmas Pass. Display six columns at a time,
 page through ten tiers, with free rewards above the tier markers and premium
-below. Dim the entire premium row and disable its purchase/claim controls with
-Coming soon; there is no payment, premium entitlement or premium reward grant.
+below. Keep the original premium card artwork unobstructed, with one Premium /
+Coming soon label centred inside its banner. No grey overlays, per-card notices,
+purchase controls, payment, premium entitlement or premium reward grants.
 Use existing icons only. Never award decorative currencies shown in references.
 
 The pass runs 1–31 December 2026 by local date. The existing dev season override
