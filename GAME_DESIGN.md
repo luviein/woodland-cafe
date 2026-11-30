@@ -435,6 +435,37 @@ The player can leave the counter **before taking an order** to clean messes; the
 - **Bought Christmas pieces stay** after December: they're the player's to keep and place all year; only the stall goes away.
 - **In the game state** (§6) and the save: furniture records the design. Older saves load with the plain table and chair designs (a save version bump, §6.1).
 
+### Christmas Pass 2026
+
+Use the supplied blank snowy Christmas Pass background as an unchanged PNG,
+with dynamic text, progress, countdown, reward icons and controls over it.
+Open from Christmas stall > Christmas Pass. Display six columns at a time,
+page through ten tiers, with free rewards above the tier markers and premium
+below. Dim the entire premium row and disable its purchase/claim controls with
+Coming soon; there is no payment, premium entitlement or premium reward grant.
+Use existing icons only. Never award decorative currencies shown in references.
+
+The pass runs 1–31 December 2026 by local date. The existing dev season override
+allows preview and progress outside that window, clearly labelled Preview.
+Earn 5 XP per successfully served animal (perfect/close), 10 XP per harvested
+bed (not per crop unit), and 20 XP per clean closing bonus. Missions explains
+these repeatable activities and shows their cumulative counts; no daily reset
+or separate mission claim is needed. Cap XP at 1000, unlocking tiers every 100.
+Cafe XP is added once at summary, using today's successful serves and clean
+bonus, and follows cafe-day rollback until saved. Garden XP is saved atomically
+with a successful harvest. No retroactive credit for older progress or opening
+the panel. Outside the season, stop XP but allow already-earned free claims.
+
+Free tiers 1–10 grant, respectively: 25 Leaves; 10 Christmas tickets; 3 ordinary
+mushroom seeds; 50 Leaves; 20 tickets; 3 Christmas mushroom seeds; 75 Leaves;
+30 tickets; 5 Christmas mushroom seeds; 50 tickets. Tier cards show Locked,
+Claim or Claimed; Claim All grants every affordable-to-store unlocked reward
+once. Claims are atomic with their receipt, persist immediately against the
+pre-day checkpoint, and never commit unfinished cafe earnings or used stock.
+Retain pass XP, activity counts and claim receipts in old/new save handling;
+older saves start an empty pass without losing any other progress. Preserve
+earned rewards and receipts after the event; premium remains disabled.
+
 ### 5.11 Wardrobe (in progress)
 
 - Presentation follows the supplied Woodland Wardrobe cabinet: carved wooden title, floral trim, pink curtains, standing mirror, oval rug and lantern on the left; cream collection panel, two-row category tabs and four padded item cards on the right; lock guidance and Close on the bottom rail. The existing animal and outfit layers stand on the rug and rotate together. Equipped cards use an olive paper tint and Worn flag, locked cards show a smaller Locked flag. Keep all seven Animal choices legible in a two-column grid. Every live element keeps a named Arrange position.
