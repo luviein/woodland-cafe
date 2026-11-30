@@ -9,7 +9,7 @@ import { ChristmasPassPanel } from '../ui/ChristmasPassPanel';
 import { christmasPassRewardKey } from '../assets/christmasPass';
 import inventoryWords from '../data/texts/inventory.json';
 import { christmasPassButton as christmasPassButtonAt, inventoryButton as inventoryButtonAt, notesButton as notesButtonAt, speakerButton } from '../ui/hudLayout';
-import { arrangeable } from '../layout/arrangeable';
+import { arrangeable, sizeBox } from '../layout/arrangeable';
 import { getGameState, watchGameState } from './gameStore';
 import { COLORS, TEXT } from '../ui/theme';
 
@@ -69,10 +69,19 @@ export class HudScene extends Phaser.Scene {
     this.inventoryButton.setName(inventoryWords.button);
     const passButton = (onMap: boolean) => {
       const point = christmasPassButtonAt(onMap);
-      const image = this.add.image(0, 0, christmasPassRewardKey('tickets'), '__BASE');
+      const image = this.add.image(0, 0, christmasPassRewardKey('tickets'), '__BASE').setDisplaySize(16, 16);
       const button = new Button(this, point.x, point.y, point.size, point.size, '', COLORS.book,
-        () => this.toggleChristmasPass()).setIcon(image).setName('Christmas Pass').setVisible(false);
-      arrangeable(this, 'hud', onMap ? 'christmasPassMap' : 'christmasPass', point, button);
+        () => this.toggleChristmasPass()).setIcon(image).setBackgroundVisible(false).setName('Christmas Pass').setVisible(false);
+      // Match the map's stepped corners and leave a clear inset around the ticket.
+      const half = point.size / 2, size = point.size;
+      const frame = this.add.graphics();
+      frame.fillStyle(COLORS.ink).fillRect(-half + 2, -half, size - 4, size)
+        .fillRect(-half, -half + 2, size, size - 4);
+      frame.fillStyle(COLORS.book).fillRect(-half + 3, -half + 2, size - 6, size - 4)
+        .fillRect(-half + 2, -half + 3, size - 4, size - 6);
+      button.addAt(frame, 0);
+      arrangeable(this, 'hud', onMap ? 'christmasPassMap' : 'christmasPass', point, button,
+        ...sizeBox(this, point.x - half, point.y - half, size, size));
       return button;
     };
     this.passButton = passButton(false);

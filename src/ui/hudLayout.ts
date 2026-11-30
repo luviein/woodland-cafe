@@ -30,7 +30,7 @@ export function christmasPassButton(onMap = false): { x: number; y: number; size
   const inventory = onMap ? layoutPoint('worldMap', 'hud.inventory', MAP_HUD.inventory) : inventoryButton();
   const size = onMap ? MAP_HUD.inventory.size : SIZE;
   return { ...layoutPoint('hud', onMap ? 'christmasPassMap' : 'christmasPass', {
-    x: inventory.x + size + 4, y: inventory.y,
+    x: inventory.x + size + (onMap ? 7 : 4), y: inventory.y,
   }), size };
 }
 
