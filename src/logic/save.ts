@@ -56,7 +56,8 @@ import { CLOTHING_IDS, CLOTHING_SLOTS } from '../data/clothing';
 // 22: saved local player name; unnamed older saves prompt once on Continue.
 // 23: first multi-dish help receipt in tipsSeen; older lists remain valid and see the guide once.
 // 24: Christmas Pass 2026 XP, activity counts and free reward receipts.
-export const SAVE_VERSION = 24;
+// 25: twenty pass tiers; ten-tier XP and receipts stay unchanged, including old capped activity.
+export const SAVE_VERSION = 25;
 
 /** What's written to the slot: the version, then the state as-is. */
 interface SaveFile {

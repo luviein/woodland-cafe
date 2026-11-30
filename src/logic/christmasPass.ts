@@ -27,7 +27,10 @@ export function validChristmasPass(value: unknown): value is ChristmasPass {
   if (pass.season !== PASS_SEASON || !counts || typeof counts !== 'object' || Array.isArray(counts)) return false;
   const numbers = counts as ChristmasPass['activities'];
   if (!activities.every(key => Number.isSafeInteger(numbers[key]) && numbers[key] >= 0 && numbers[key] <= COUNTER_CAP)
-    || pass.xp !== xpFor(numbers) || !Array.isArray(pass.claimed)) return false;
+    || !Number.isSafeInteger(pass.xp) || (pass.xp as number) < 0 || (pass.xp as number) % 5 !== 0
+    || (pass.xp as number) > xpFor(numbers)
+    // Older passes may have recorded more activity while XP was capped at 1000.
+    || (pass.xp !== xpFor(numbers) && (pass.xp as number) < 1000) || !Array.isArray(pass.claimed)) return false;
   return new Set(pass.claimed).size === pass.claimed.length && pass.claimed.every(tier =>
     Number.isInteger(tier) && tier >= 1 && tier <= PASS_REWARDS.length && tier * PASS_XP_PER_TIER <= (pass.xp as number));
 }
@@ -37,7 +40,8 @@ export function addPassActivity(state: GameState, increments: Partial<Record<Pas
   const counts = { ...state.christmasPass.activities };
   for (const key of activities) counts[key] = Math.min(COUNTER_CAP, counts[key] + Math.min(COUNTER_CAP, increments[key] ?? 0));
   if (activities.every(key => counts[key] === state.christmasPass.activities[key])) return state;
-  return { ...state, christmasPass: { ...state.christmasPass, activities: counts, xp: xpFor(counts) } };
+  const earned = activities.reduce((sum, key) => sum + (counts[key] - state.christmasPass.activities[key]) * PASS_ACTIVITY_XP[key], 0);
+  return { ...state, christmasPass: { ...state.christmasPass, activities: counts, xp: Math.min(PASS_MAX_XP, state.christmasPass.xp + earned) } };
 }
 
 /** Apply only newly earned harvest counts to the pre-day save; cafe XP remains provisional. */
@@ -45,7 +49,8 @@ export function passActivityCheckpoint(checkpoint: GameState, before: GameState,
   const counts = { ...checkpoint.christmasPass.activities };
   for (const key of activities) counts[key] = Math.min(COUNTER_CAP,
     counts[key] + Math.max(0, after.christmasPass.activities[key] - before.christmasPass.activities[key]));
-  return { ...checkpoint.christmasPass, activities: counts, xp: xpFor(counts) };
+  const earned = activities.reduce((sum, key) => sum + (counts[key] - checkpoint.christmasPass.activities[key]) * PASS_ACTIVITY_XP[key], 0);
+  return { ...checkpoint.christmasPass, activities: counts, xp: Math.min(PASS_MAX_XP, checkpoint.christmasPass.xp + earned) };
 }
 
 export function passTierUnlocked(pass: ChristmasPass, tier: number): boolean {

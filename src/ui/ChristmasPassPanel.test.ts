@@ -19,6 +19,7 @@ const harness = vi.hoisted(() => {
     setInteractive() { return this; } setStrokeStyle() { return this; } setFontSize() { return this; }
     setColor() { return this; } setStroke() { return this; } setTexture() { return this; }
     setDisplaySize() { return this; }
+    setSize(width: number, height: number) { this.width = width; this.height = height; return this; }
     add(value: Node | Node[]) { this.list.push(...(Array.isArray(value) ? value : [value])); return this; }
     once(event: string, action: () => void) { this.events.set(event, action); return this; }
     destroy() { this.events.get('destroy')?.(); }
@@ -72,16 +73,25 @@ it('offers no premium actions and keeps locked free rewards disabled', () => {
   expect(harness.claim).not.toHaveBeenCalled();
 });
 
-it('uses committed XP for claims and maps the second page to tiers seven through ten', () => {
-  harness.state = addPassActivity(createNewGame(), { served: 200 }, new Date(2026, 11, 5));
+it('uses committed XP for claims and shows only real tiers on the final page of twenty levels', () => {
+  harness.state = addPassActivity(createNewGame(), { served: 400 }, new Date(2026, 11, 5));
   const { panel, scene } = fixture();
   expect(button('card.0.claim').text).toBe('Finish day');
   expect(button('card.0.claim').enabled).toBe(false);
-  harness.committed = 1000; panel.refresh();
+  harness.committed = 2000; panel.refresh();
   button('next').press();
-  expect(button('next').enabled).toBe(false);
+  expect(button('next').enabled).toBe(true);
   expect(button('previous').enabled).toBe(true);
+  expect(button('card.4.claim').visible).toBe(true);
+  button('next').press(); button('next').press();
+  expect(button('next').enabled).toBe(false);
+  expect(button('card.1.claim').visible).toBe(true);
   expect(button('card.4.claim').visible).toBe(false);
+  const track = panel.list.find(node => node.name === 'track') as unknown as { list: { name: string; visible: boolean; width: number }[] };
+  expect(track.list.find(node => node.name === 'card.2.marker')?.visible).toBe(false);
+  expect(track.list.find(node => node.name === 'tierRail')?.width).toBe(143);
+  expect(track.list.find(node => node.name === 'tierFill')?.width).toBe(115);
+  button('previous').press(); button('previous').press();
   button('card.0.claim').press();
   expect(harness.claim).toHaveBeenCalledWith(scene, 7);
   harness.state = { ...(harness.state as GameState), christmasPass: { ...(harness.state as GameState).christmasPass, claimed: [7] } };

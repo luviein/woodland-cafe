@@ -3,9 +3,12 @@
 `source/background.png` is the approved blank 1671x941 PNG supplied by the user.
 It is loaded unchanged. The level, XP, local event countdown, labels, rewards,
 claim buttons and premium disabled state are rendered by `ChristmasPassPanel`.
-The baked example rail is covered by the live rail; marker texture frames reuse
-the supplied gold/brown badges. The board explicitly selects `__BASE`, since
-adding a named frame changes Phaser's default from the full PNG to a badge.
+The baked example rail and badges are covered by a blank paper strip from the
+approved board before live progress is drawn. `ui/passTierMarkers.ts` creates
+simple 24px pixel-stepped UI circles without atlas fragments or side protrusions.
+Opaque circle centres cover the rail; unused slots have no live marker and the
+rail ends after the page's final tier. The board explicitly selects `__BASE`,
+since adding a named frame changes Phaser's default from the full PNG.
 Premium cards retain their original artwork with one Coming soon caption on the
 row's banner, no grey overlays or purchase controls, and never grant rewards.
 Reward icons use the approved replacement sheet preserved as `source/rewards.png`.

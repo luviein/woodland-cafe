@@ -1,5 +1,6 @@
 import { recordSpecialCrops } from '../logic/cropCollection';
 import { addPassActivity } from '../logic/christmasPass';
+import { PASS_MAX_XP } from '../data/christmasPass';
 import { TITLE_IDS, type PlayerTitle } from '../logic/playerTitles';
 import { addCropWeights, setWeightBatches, weightKey, validCropWeight, STANDARD_WEIGHT } from '../logic/cropWeights';
 import { CUSTOMER_ART } from '../art/spriteArt';
@@ -108,7 +109,7 @@ export function createDevCommands(
         const usage = 'pass add <xp>';
         if (args.length !== 2 || args[0] !== 'add') return 'Usage: ' + usage;
         const xp = count(args[1], usage);
-        if (xp > 1000 || xp % 5 !== 0) return 'Use a multiple of 5, at most 1000';
+        if (xp > PASS_MAX_XP || xp % 5 !== 0) return `Use a multiple of 5, at most ${PASS_MAX_XP}`;
         game().set(addPassActivity(game().get(), { served: xp / 5 }, new Date(), true));
         return `Christmas Pass: ${game().get().christmasPass.xp} XP`;
       },

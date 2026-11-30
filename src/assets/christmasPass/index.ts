@@ -13,8 +13,7 @@ export const CHRISTMAS_PASS_REWARD_IMAGES = { leaves, tickets, seeds, christmasS
 export const christmasPassRewardKey = (kind: PassReward['kind']): string => `christmasPass:reward:${kind}`;
 /** Card centres measured from the supplied board at the game's 640x360 display size. */
 export const CHRISTMAS_PASS_CARD_CENTRES = [171, 251, 331, 411, 491, 572] as const;
-/** Reuse the supplied marker artwork as texture frames; the original PNG stays unchanged. */
+/** Blank paper replaces the reference rail and markers underneath the live UI. */
 export const CHRISTMAS_PASS_FRAMES = {
-  tierGold: { x: 412, y: 512, width: 70, height: 68 },
-  tierLocked: { x: 1036, y: 512, width: 70, height: 68 },
+  railPaper: { x: 336, y: 505, width: 1260, height: 4 },
 } as const;

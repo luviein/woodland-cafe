@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { buildPassTierMarkers, PASS_TIER_MARKER_KEY } from '../ui/passTierMarkers';
 import { CHRISTMAS_PASS_KEY, CHRISTMAS_PASS_FRAMES, CHRISTMAS_PASS_REWARD_IMAGES, CHRISTMAS_PASS_SHORTCUT_KEY, christmasPassShortcutImage, christmasPassRewardKey, christmasPassBackground } from '../assets/christmasPass';
 import type { PassReward } from '../data/christmasPass';
 import { JOURNAL_IMAGES, JOURNAL_IMAGE_FRAMES, journalImageKey, type JournalImageName } from '../assets/journal';
@@ -43,6 +44,8 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
+    buildPassTierMarkers(this.textures);
+    this.textures.get(PASS_TIER_MARKER_KEY).setFilter(Phaser.Textures.FilterMode.NEAREST);
     const passTexture = this.textures.get(CHRISTMAS_PASS_KEY);
     passTexture.setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.textures.get(CHRISTMAS_PASS_SHORTCUT_KEY).setFilter(Phaser.Textures.FilterMode.NEAREST);

@@ -12,6 +12,7 @@ import { artKey } from './art';
 import { Button } from './Button';
 import { LeafText } from './LeafText';
 import { COLORS, TEXT, css } from './theme';
+import { PASS_TIER_MARKER_KEY } from './passTierMarkers';
 
 const PAGE_SIZE = 6;
 const small = { ...TEXT.body, fontSize: '10px' };
@@ -28,6 +29,7 @@ export class ChristmasPassPanel extends Phaser.GameObjects.Container {
   private readonly countdown: Phaser.GameObjects.Text;
   private readonly xpFill: Phaser.GameObjects.Rectangle;
   private readonly tierFill: Phaser.GameObjects.Rectangle;
+  private readonly tierRail: Phaser.GameObjects.Rectangle;
   private readonly pageText: Phaser.GameObjects.Text;
   private readonly previousPage: Button;
   private readonly nextPage: Button;
@@ -60,14 +62,16 @@ export class ChristmasPassPanel extends Phaser.GameObjects.Container {
     this.text('freeLabel', 79, 164, words.free, 16, this.track);
     // The supplied premium cards stay untouched; one caption explains their unavailable state.
     this.text('premiumLabel', 81, 260, words.premium, 10, this.track).setColor('#ffffff');
-    this.place('tierRail', 368, 209, scene.add.rectangle(0, 0, 464, 7, 0x8b4e31).setStrokeStyle(1, COLORS.ink), this.track);
+    // Clear all baked badges first, including slots unused on the final page.
+    this.place('railPaper', 370, 209, scene.add.image(0, 0, CHRISTMAS_PASS_KEY, 'railPaper').setDisplaySize(484, 32), this.track);
+    this.tierRail = this.place('tierRail', 136, 209, scene.add.rectangle(0, 0, 464, 7, 0x8b4e31).setOrigin(0, 0.5).setStrokeStyle(1, COLORS.ink), this.track);
     this.tierFill = this.place('tierFill', 136, 207, scene.add.rectangle(0, 0, 0, 4, 0xffbd43).setOrigin(0), this.track);
     for (let index = 0; index < PAGE_SIZE; index++) {
       const x = CHRISTMAS_PASS_CARD_CENTRES[index];
       const icon = this.place(`card.${index}.icon`, x, 152, scene.add.image(0, 0, christmasPassRewardKey('leaves'), '__BASE').setOrigin(0.5), this.track);
       const quantity = this.place(`card.${index}.quantity`, x, 173, new LeafText(scene, 0, 0, '', { ...small, fontSize: '9px' }, 0.5, 0.5), this.track);
       const claim = this.button(`card.${index}.claim`, x, 185, 56, 12, '', () => this.claim(this.page * PAGE_SIZE + index + 1), COLORS.serve, this.track).setFontSize(9);
-      const marker = this.place(`card.${index}.marker`, x, 209, scene.add.image(0, 0, CHRISTMAS_PASS_KEY, 'tierLocked').setDisplaySize(27, 26), this.track);
+      const marker = this.place(`card.${index}.marker`, x, 209, scene.add.image(0, 0, PASS_TIER_MARKER_KEY, 'locked'), this.track);
       const tier = this.text(`card.${index}.tier`, x, 209, '', 13, this.track);
       this.cards.push({ icon, quantity, claim, marker, tier });
     }
@@ -135,9 +139,11 @@ export class ChristmasPassPanel extends Phaser.GameObjects.Container {
     const level = Math.floor(pass.xp / PASS_XP_PER_TIER);
     this.level.setText(words.level.replace('{level}', String(level)));
     this.xp.setText(pass.xp >= PASS_MAX_XP ? words.full : words.xp.replace('{xp}', String(pass.xp % PASS_XP_PER_TIER)).replace('{target}', String(PASS_XP_PER_TIER)));
-    this.xpFill.width = Math.round(201 * (pass.xp >= PASS_MAX_XP ? 1 : pass.xp % PASS_XP_PER_TIER / PASS_XP_PER_TIER));
-    const visibleUnlocked = Math.max(0, Math.min(PAGE_SIZE, level - this.page * PAGE_SIZE));
-    this.tierFill.width = visibleUnlocked === 0 ? 0 : CHRISTMAS_PASS_CARD_CENTRES[visibleUnlocked - 1] - 136;
+    this.xpFill.setSize(Math.round(201 * (pass.xp >= PASS_MAX_XP ? 1 : pass.xp % PASS_XP_PER_TIER / PASS_XP_PER_TIER)), 16);
+    const count = Math.min(PAGE_SIZE, PASS_REWARDS.length - this.page * PAGE_SIZE);
+    this.tierRail.setSize(CHRISTMAS_PASS_CARD_CENTRES[count - 1] + 28 - 136, 7);
+    const visibleUnlocked = Math.max(0, Math.min(count, level - this.page * PAGE_SIZE));
+    this.tierFill.setSize(visibleUnlocked === 0 ? 0 : CHRISTMAS_PASS_CARD_CENTRES[visibleUnlocked - 1] - 136, 4);
     this.track.setVisible(!this.showingMissions); this.missions.setVisible(this.showingMissions);
     this.missionButton.setText(this.showingMissions ? words.back : words.missions);
     this.previousPage.setEnabled(!this.showingMissions && this.page > 0);
@@ -159,7 +165,7 @@ export class ChristmasPassPanel extends Phaser.GameObjects.Container {
       const canClaim = tier * PASS_XP_PER_TIER <= committed && claimPassTier(state, tier) !== state;
       card.claim.setText(claimed ? words.claimed : !unlocked ? words.locked : canClaim ? words.claim
         : tier * PASS_XP_PER_TIER > committed ? words.pending : words.storageFull).setEnabled(canClaim);
-      card.marker.setTexture(CHRISTMAS_PASS_KEY, unlocked ? 'tierGold' : 'tierLocked');
+      card.marker.setTexture(PASS_TIER_MARKER_KEY, unlocked ? 'unlocked' : 'locked');
       card.tier.setText(String(tier));
     });
   }
