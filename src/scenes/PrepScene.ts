@@ -693,6 +693,12 @@ export class PrepScene extends Phaser.Scene {
         // Keyboard stand-in for the drags: in, then (once it pops) back out.
         if (this.toast.place === 'ready') this.takeBackFromToaster();
         else this.putInToaster();
+      } else if (event.key === 'ArrowLeft' && this.previousRequest) {
+        event.preventDefault();
+        this.previousRequest.press();
+      } else if (event.key === 'ArrowRight' && this.nextRequest) {
+        event.preventDefault();
+        this.nextRequest.press();
       } else if (event.key === 'Enter') {
         if (this.serveAllButton) this.serveAllButton.press();
         else this.serveButton.press();

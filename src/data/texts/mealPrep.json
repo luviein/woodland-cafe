@@ -4,7 +4,7 @@
   "previous": "<",
   "next": ">",
   "hint": "Prepare every plate, then serve together",
-  "keys": "Enter: serve together",
+  "keys": "Left/Right: orders\nEnter: serve together",
   "noPairSeats": "Need two clean seats at one table!",
   "reaction": "Animal {animal}: {line}"
 }
