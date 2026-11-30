@@ -39,7 +39,7 @@ export class ChristmasPassPanel extends Phaser.GameObjects.Container {
   private readonly missionButton: Button;
   private readonly missionCounts: Record<PassActivity, Phaser.GameObjects.Text>;
   private readonly cards: {
-    icon: Phaser.GameObjects.Image; label: Phaser.GameObjects.Text; quantity: LeafText;
+    icon: Phaser.GameObjects.Image; quantity: LeafText;
     claim: Button; marker: Phaser.GameObjects.Image; tier: Phaser.GameObjects.Text;
   }[] = [];
   private readonly timer: Phaser.Time.TimerEvent;
@@ -68,13 +68,12 @@ export class ChristmasPassPanel extends Phaser.GameObjects.Container {
     this.tierFill = this.place('tierFill', 136, 207, scene.add.rectangle(0, 0, 0, 4, 0xffbd43).setOrigin(0), this.track);
     for (let index = 0; index < PAGE_SIZE; index++) {
       const x = 171 + index * 80;
-      const icon = this.place(`card.${index}.icon`, x, 144, addArt(scene, 0, 0, 'leaf'), this.track);
-      const label = this.text(`card.${index}.label`, x, 160, '', 9, this.track);
+      const icon = this.place(`card.${index}.icon`, x, 150, addArt(scene, 0, 0, 'leaf'), this.track);
       const quantity = this.place(`card.${index}.quantity`, x, 172, new LeafText(scene, 0, 0, '', { ...small, fontSize: '9px' }, 0.5, 0.5), this.track);
       const claim = this.button(`card.${index}.claim`, x, 186, 56, 12, '', () => this.claim(this.page * PAGE_SIZE + index + 1), COLORS.serve, this.track).setFontSize(9);
       const marker = this.place(`card.${index}.marker`, x, 209, scene.add.image(0, 0, CHRISTMAS_PASS_KEY, 'tierLocked').setDisplaySize(27, 26), this.track);
       const tier = this.text(`card.${index}.tier`, x, 209, '', 13, this.track);
-      this.cards.push({ icon, label, quantity, claim, marker, tier });
+      this.cards.push({ icon, quantity, claim, marker, tier });
     }
 
     this.missions = this.place('missionsPanel', 0, 0, scene.add.container()).setVisible(false);
@@ -153,15 +152,14 @@ export class ChristmasPassPanel extends Phaser.GameObjects.Container {
     for (const key of ['served', 'harvests', 'cleanDays'] as const) this.missionCounts[key].setText(words[key].replace('{count}', String(pass.activities[key])));
     this.cards.forEach((card, index) => {
       const tier = this.page * PAGE_SIZE + index + 1, reward = PASS_REWARDS[tier - 1], exists = !!reward;
-      for (const object of [card.icon, card.label, card.quantity, card.claim, card.marker, card.tier]) object.setVisible(exists);
+      for (const object of [card.icon, card.quantity, card.claim, card.marker, card.tier]) object.setVisible(exists);
       card.claim.setEnabled(false);
       if (!reward) return;
       card.icon.setTexture(artKey(ICONS[reward.kind]), 0);
       const frame = card.icon.frame;
-      const scale = Math.max(1, Math.floor(16 / Math.max(frame.width, frame.height)));
-      // Existing seed sprites are larger than a card icon; downscale only when needed.
-      card.icon.setScale(Math.min(scale, 16 / Math.max(frame.width, frame.height)));
-      card.label.setText(words[reward.kind]);
+      const fit = Math.min(40 / frame.width, 28 / frame.height);
+      // Keep small sprites on whole-pixel scales; larger packets fit the illustration area.
+      card.icon.setScale(fit >= 1 ? Math.floor(fit) : fit);
       card.quantity.setText(reward.kind === 'leaves' ? `🍃 ${reward.amount}` : `x${reward.amount}`);
       const claimed = pass.claimed.includes(tier), unlocked = passTierUnlocked(pass, tier);
       const canClaim = tier * PASS_XP_PER_TIER <= committed && claimPassTier(state, tier) !== state;
