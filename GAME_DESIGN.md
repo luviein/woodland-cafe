@@ -1005,8 +1005,11 @@ also skips this guide. Single-dish orders retain their existing tutorial.
 
 Prep keeps customer speech as the recipe clue. Show an "Order 1 of 4" counter
 with < and > buttons to browse the requested dishes, without revealing hinted
-recipes. Disable previous on the first order and next on the last. Preserve
-each unfinished plate and its toast state when browsing, and indicate when
+recipes. Disable previous on the first order and next on the last.
+Left and right arrow keys press these same browsing buttons, respecting disabled
+states. Ignore them while the recipe book or first-order guide is open, and
+ignore repeated keydown events. Show the shortcuts in the prep keyboard hint.
+Preserve each unfinished plate and its toast state when browsing, and indicate when
 the selected plate has food. Multi-dish orders have no Ready button or manual
 confirmation per plate. Enable Serve together once every dish is nonempty and
 back on its plate, with no drag in progress. Enter presses Serve together;
