@@ -15,5 +15,7 @@ adding `-PreviewPath <path.png>` for an enlarged render. Extraction ignores near
 transparent padding when finding bounds, then uses nearest-neighbour sampling,
 without redrawing or recolouring. Each drawing fits a 22px area with centred
 transparent margins. The game renders at native 1x size with nearest filtering.
+Leaves use the existing orange currency sprite at 2x, matching the wallet and
+quantity display; the supplied green leaf remains preserved in the source sheet.
 Other game screens keep their existing currency and seed sprites. Inspect the
 full-resolution source and enlarged reward icons in `/sprites.html`.

@@ -8,6 +8,7 @@ import { arrangeable, arrangeablePanel } from '../layout/arrangeable';
 import { layoutPoint } from '../layout/positions';
 import { christmasPassActive, christmasPassEnds, claimPassTier, passTierUnlocked } from '../logic/christmasPass';
 import { claimChristmasPass, committedPassXp, getGameState } from '../scenes/gameStore';
+import { artKey } from './art';
 import { Button } from './Button';
 import { LeafText } from './LeafText';
 import { COLORS, TEXT, css } from './theme';
@@ -150,8 +151,9 @@ export class ChristmasPassPanel extends Phaser.GameObjects.Container {
       for (const object of [card.icon, card.quantity, card.claim, card.marker, card.tier]) object.setVisible(exists);
       card.claim.setEnabled(false);
       if (!reward) return;
-      // Approved icons share a centred 24px canvas and render at native size.
-      card.icon.setTexture(christmasPassRewardKey(reward.kind), '__BASE').setScale(1);
+      // Leaves use the actual currency sprite, matching the wallet and amount below.
+      if (reward.kind === 'leaves') card.icon.setTexture(artKey('leaf'), 0).setScale(2);
+      else card.icon.setTexture(christmasPassRewardKey(reward.kind), '__BASE').setScale(1);
       card.quantity.setText(reward.kind === 'leaves' ? `🍃 ${reward.amount}` : `x${reward.amount}`);
       const claimed = pass.claimed.includes(tier), unlocked = passTierUnlocked(pass, tier);
       const canClaim = tier * PASS_XP_PER_TIER <= committed && claimPassTier(state, tier) !== state;

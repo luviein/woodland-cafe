@@ -444,7 +444,9 @@ page through ten tiers, with free rewards above the tier markers and premium
 below. Keep the original premium card artwork unobstructed, with one Premium /
 Coming soon label centred inside its banner. No grey overlays, per-card notices,
 purchase controls, payment, premium entitlement or premium reward grants.
-Use the approved supplied reward icons at native 24px size. Never award
+Use the approved supplied ticket and seed reward icons at native 24px size.
+Leaves use the existing orange currency sprite at 2x to match the wallet.
+Never award
 decorative currencies shown in references.
 
 The pass runs 1–31 December 2026 by local date. The existing dev season override
